@@ -232,9 +232,9 @@ const transcript=()=>hist.slice(-16).map(h=>h.who+': '+(h.text.length>1800?h.tex
 const withCtx=t=>(hist.length?'Đoạn chat gần đây trong nhóm:\n'+transcript()+'\n\n':'')+t;
 const RX={claude:/@?\bclaude\b/i,gemini:/@?\bgemini\b/i,gpt:/@?\b(chat)?gpt\b/i};
 const ALL=/@(cả|ca)[ _]?(nhóm|nhom)|@all\b|@mọi[ _]?người/i;
-function chips(){document.querySelectorAll('.chip').forEach(b=>{const id=Object.keys(C).find(k=>b.dataset.m.toLowerCase()==='@'+C[k].name.toLowerCase());b.disabled=!!id&&!$(C[id].k).value.trim()})}
+function chips(){document.querySelectorAll('.chip[data-m]').forEach(b=>{const id=Object.keys(C).find(k=>b.dataset.m.toLowerCase()==='@'+C[k].name.toLowerCase());b.disabled=!!id&&!$(C[id].k).value.trim()})}
 chips();for(const id of ['kc','kg','ko'])$(id).addEventListener('input',chips);
-document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const q=$('q');q.value=b.dataset.m+' '+q.value.replace(/^@\S+(\s+nhóm)?\s*/,'');q.focus();q.setSelectionRange(q.value.length,q.value.length)});
+document.querySelectorAll('.chip[data-m]').forEach(b=>b.onclick=()=>{const q=$('q');q.value=b.dataset.m+' '+q.value.replace(/^@\S+(\s+nhóm)?\s*/,'');q.focus();q.setSelectionRange(q.value.length,q.value.length)});
 function hint(t){const ui=msg('hint',null);ui.set(t)}
 $('f').addEventListener('submit',async ev=>{
   ev.preventDefault();
