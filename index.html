@@ -65,9 +65,9 @@ dialog input,dialog select{width:100%;font:inherit;font-size:15px;padding:9px 10
 <main id="scroll"><div class="wrap" id="log"><p class="empty">Gọi tên ai thì người đó trả lời: @Claude, @Gemini, @GPT. Gọi @cả nhóm để cả 3 cùng họp, phản biện và chốt kết luận.</p></div></main>
 <footer>
 <div class="chips" id="chips">
-  <button class="chip" type="button" data-m="@Claude" style="--c:var(--cl)"><i></i>@Claude</button>
-  <button class="chip" type="button" data-m="@Gemini" style="--c:var(--ge)"><i></i>@Gemini</button>
-  <button class="chip" type="button" data-m="@GPT" style="--c:var(--gp)"><i></i>@GPT</button>
+  <button class="chip" type="button" data-m="@Claude" style="--c:var(--cl)"><i></i>@Claude · trưởng nhóm</button>
+  <button class="chip" type="button" data-m="@Gemini" style="--c:var(--ge)"><i></i>@Gemini · render</button>
+  <button class="chip" type="button" data-m="@GPT" style="--c:var(--gp)"><i></i>@GPT · báo cáo</button>
   <button class="chip" type="button" data-m="@cả nhóm" style="--c:var(--fin)"><i></i>@cả nhóm (họp, phản biện)</button>
 </div>
 <form id="f">
@@ -77,11 +77,11 @@ dialog input,dialog select{width:100%;font:inherit;font-size:15px;padding:9px 10
 <dialog id="cfg">
   <div class="dh"><b>Cài đặt thành viên</b><button class="icon" id="closeCfg" type="button" aria-label="Đóng">✕</button></div>
   <div class="db">
-    <div class="mem"><div class="av" style="--c:var(--cl)">C</div><label>Claude (Anthropic)</label>
+    <div class="mem"><div class="av" style="--c:var(--cl)">C</div><label>Claude · Trưởng nhóm</label>
       <div class="two"><input id="kc" type="password" placeholder="Key sk-ant-..." autocomplete="off"><select id="mc"><option value="claude-sonnet-5-5">Sonnet 5.5 (rẻ)</option><option value="claude-opus-5-5">Opus 5.5 (mạnh nhất)</option></select></div></div>
-    <div class="mem"><div class="av" style="--c:var(--ge)">G</div><label>Gemini (Google)</label>
+    <div class="mem"><div class="av" style="--c:var(--ge)">G</div><label>Gemini · Dựng hình & render</label>
       <div class="two"><input id="kg" type="password" placeholder="Key AIza..." autocomplete="off"><select id="mg"><option value="gemini-flash-latest">Flash (miễn phí)</option><option value="gemini-pro-latest">Pro</option></select></div></div>
-    <div class="mem"><div class="av" style="--c:var(--gp)">AI</div><label>GPT (OpenAI)</label>
+    <div class="mem"><div class="av" style="--c:var(--gp)">AI</div><label>GPT · Báo cáo</label>
       <div class="two"><input id="ko" type="password" placeholder="Key sk-proj-..." autocomplete="off"><input id="mo" value="gpt-5" aria-label="Model GPT"></div></div>
     <div><label for="rounds">Số vòng thảo luận</label><select id="rounds"><option value="1">1 vòng: trả lời rồi kết luận</option><option value="2" selected>2 vòng: có phản biện</option><option value="3">3 vòng</option></select></div>
     <p class="note">Để trống key nào thì thành viên đó nghỉ họp. Key chỉ lưu trong trình duyệt máy này. Gemini miễn phí có thể bị Google dùng để huấn luyện, nên đừng gửi thông tin riêng của khách.</p>
@@ -94,7 +94,8 @@ const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem('pha_'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('pha_'+k,v)}catch(e){}}};
 const FIELDS=['kc','mc','kg','mg','ko','mo','rounds'];
 for(const id of FIELDS){const v=store.get(id);if(v)$(id).value=v;$(id).addEventListener('change',()=>{store.set(id,$(id).value);sub()});$(id).addEventListener('input',()=>store.set(id,$(id).value))}
-const C={claude:{name:'Claude',c:'var(--cl)',a:'C',k:'kc'},gemini:{name:'Gemini',c:'var(--ge)',a:'G',k:'kg'},gpt:{name:'GPT',c:'var(--gp)',a:'AI',k:'ko'}};
+const C={claude:{name:'Claude',role:'Trưởng nhóm',c:'var(--cl)',a:'C',k:'kc',job:'Bạn là TRƯỞNG NHÓM: nắm mục tiêu kinh doanh của sếp, phân việc, ra quyết định, chốt kết luận và việc cần làm tiếp theo. Khi cần, giao việc cho Gemini (dựng hình, render) hoặc GPT (báo cáo).'},gemini:{name:'Gemini',role:'Chuyên gia dựng hình & render',c:'var(--ge)',a:'G',k:'kg',job:'Bạn là CHUYÊN GIA DỰNG HÌNH VÀ RENDER: SketchUp, D5 Render, bố cục, góc máy, ánh sáng ngày/đêm, vật liệu, cây xanh, prompt AI tạo ảnh, quy trình xuất file cho khách. Trả lời cụ thể về kỹ thuật, có thông số khi cần.'},gpt:{name:'GPT',role:'Báo cáo',c:'var(--gp)',a:'AI',k:'ko',job:'Bạn là NGƯỜI LÀM BÁO CÁO: tóm tắt, lập bảng, theo dõi số liệu (lượt xem, click, đơn hàng), tiến độ, checklist, viết báo cáo ngày/tuần gọn gàng cho sếp. Ưu tiên dạng bảng hoặc gạch đầu dòng.'}};
+const sysFor=id=>SYS+'\nVai trò của bạn trong nhóm: '+C[id].job+'\nThành viên khác: '+Object.keys(C).filter(o=>o!==id).map(o=>C[o].name+' ('+C[o].role+')').join(', ')+'.';
 function sub(){const on=Object.keys(C).filter(id=>$(C[id].k).value.trim()).map(id=>C[id].name);$('sub').textContent=on.length?on.join(', ')+' đang trong phòng':'Chưa có thành viên, bấm ⚙ để thêm key'}
 sub();
 $('openCfg').onclick=()=>$('cfg').showModal();$('closeCfg').onclick=$('saveCfg').onclick=()=>{$('cfg').close();sub()};
@@ -113,7 +114,7 @@ function msg(kind,id,text){
   if(kind!=='me'){
     const p=C[id]||{name:'Hệ thống',c:'#888',a:'!'};
     const av=document.createElement('div');av.className='av';av.style.setProperty('--c',kind==='fin'?'var(--fin)':p.c);av.textContent=kind==='fin'?'★':p.a;
-    const nm=document.createElement('div');nm.className='name';nm.textContent=kind==='fin'?'Kết luận chung · '+p.name+' tổng hợp':p.name;
+    const nm=document.createElement('div');nm.className='name';nm.textContent=kind==='fin'?'Kết luận chung · '+p.name+' ('+p.role+') chốt':p.name+(p.role?' · '+p.role:'');
     col.append(nm);row.append(av);
   }
   col.append(bub,meta);row.append(col);log.append(row);
@@ -126,7 +127,7 @@ function msg(kind,id,text){
 function pill(t){const log=$('log');const d=document.createElement('div');d.className='pill';const s=document.createElement('span');s.textContent=t;d.append(s);log.append(d);scroll()}
 async function askClaude(prompt){
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':$('kc').value.trim(),'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:$('mc').value,max_tokens:3000,system:SYS,messages:[{role:'user',content:prompt}]})});
+    body:JSON.stringify({model:$('mc').value,max_tokens:3000,system:sysFor('claude'),messages:[{role:'user',content:prompt}]})});
   const j=await r.json();
   if(!r.ok)throw new Error((j.error&&j.error.message)||('Lỗi '+r.status));
   if(j.stop_reason==='refusal')return '(Claude từ chối trả lời câu này)';
@@ -135,7 +136,7 @@ async function askClaude(prompt){
 async function askGemini(prompt,model,tries){
   model=model||$('mg').value;tries=tries||0;
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':$('kg').value.trim()},
-    body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:prompt}]}]})});
+    body:JSON.stringify({systemInstruction:{parts:[{text:sysFor('gemini')}]},contents:[{role:'user',parts:[{text:prompt}]}]})});
   const j=await r.json();
   if((r.status===503||r.status===429)&&tries<2){await new Promise(z=>setTimeout(z,3000));return askGemini(prompt,tries?'gemini-flash-lite-latest':model,tries+1)}
   if(!r.ok)throw new Error((j.error&&j.error.message)||('Lỗi '+r.status));
@@ -144,7 +145,7 @@ async function askGemini(prompt,model,tries){
 }
 async function askGpt(prompt){
   const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+$('ko').value.trim()},
-    body:JSON.stringify({model:$('mo').value.trim()||'gpt-5',messages:[{role:'system',content:SYS},{role:'user',content:prompt}]})});
+    body:JSON.stringify({model:$('mo').value.trim()||'gpt-5',messages:[{role:'system',content:sysFor('gpt')},{role:'user',content:prompt}]})});
   const j=await r.json();
   if(!r.ok)throw new Error((j.error&&j.error.message)||('Lỗi '+r.status));
   return (j.choices[0].message.content||'').trim();
@@ -204,7 +205,7 @@ $('f').addEventListener('submit',async ev=>{
   }
   const alive=go.filter(id=>last[id]);
   if(alive.length){
-    const chair=alive[0];
+    const chair=alive.includes('claude')?'claude':alive[0];
     const all=alive.map(o=>'--- '+C[o].name+' ---\n'+last[o]).join('\n\n');
     const fin=await turn(chair,Q+'\n\nÝ kiến cuối của các thành viên:\n'+all+'\n\nViết KẾT LUẬN CHUNG cho sếp: điểm cả nhóm thống nhất, điểm còn khác nhau (nếu có), khuyến nghị cuối cùng. Gạch đầu dòng, ngắn.','fin');
     hist.push({who:'Kết luận chung',text:fin||''});
