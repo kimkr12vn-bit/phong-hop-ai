@@ -50,6 +50,8 @@ dialog::backdrop{background:#0007}
 .mem .av{grid-row:span 2}
 .mem .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 label{font-size:13px;color:var(--mut)}
+dialog textarea{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);height:140px;resize:vertical}
+dialog{max-height:92vh}
 dialog input,dialog select{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
 .note{font-size:12px;color:var(--mut)}
 .ok{margin:0 18px 16px;width:calc(100% - 36px);min-height:44px;border:0;border-radius:10px;background:var(--me);color:#fff;font:inherit;font-weight:600;cursor:pointer}
@@ -84,6 +86,7 @@ dialog input,dialog select{width:100%;font:inherit;font-size:15px;padding:9px 10
     <div class="mem"><div class="av" style="--c:var(--gp)">AI</div><label>GPT · Báo cáo</label>
       <div class="two"><input id="ko" type="password" placeholder="Key sk-proj-..." autocomplete="off"><input id="mo" value="gpt-5" aria-label="Model GPT"></div></div>
     <div><label for="rounds">Số vòng thảo luận</label><select id="rounds"><option value="1">1 vòng: trả lời rồi kết luận</option><option value="2" selected>2 vòng: có phản biện</option><option value="3">3 vòng</option></select></div>
+    <div><label for="ctx">Bối cảnh dự án (cả 3 AI đều đọc; chỉ lưu trên máy này)</label><textarea id="ctx" placeholder="Tình hình Fiverr, giá gig, quy tắc đã chốt..."></textarea></div>
     <p class="note">Để trống key nào thì thành viên đó nghỉ họp. Key chỉ lưu trong trình duyệt máy này. Gemini miễn phí có thể bị Google dùng để huấn luyện, nên đừng gửi thông tin riêng của khách.</p>
   </div>
   <button class="ok" id="saveCfg" type="button">Xong</button>
@@ -92,10 +95,10 @@ dialog input,dialog select{width:100%;font:inherit;font-size:15px;padding:9px 10
 {
 const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem('pha_'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('pha_'+k,v)}catch(e){}}};
-const FIELDS=['kc','mc','kg','mg','ko','mo','rounds'];
+const FIELDS=['kc','mc','kg','mg','ko','mo','rounds','ctx'];
 for(const id of FIELDS){const v=store.get(id);if(v)$(id).value=v;$(id).addEventListener('change',()=>{store.set(id,$(id).value);sub()});$(id).addEventListener('input',()=>store.set(id,$(id).value))}
 const C={claude:{name:'Claude',role:'Trưởng nhóm',c:'var(--cl)',a:'C',k:'kc',job:'Bạn là TRƯỞNG NHÓM: nắm mục tiêu kinh doanh của sếp, phân việc, ra quyết định, chốt kết luận và việc cần làm tiếp theo. Khi cần, giao việc cho Gemini (dựng hình, render) hoặc GPT (báo cáo).'},gemini:{name:'Gemini',role:'Chuyên gia dựng hình & render',c:'var(--ge)',a:'G',k:'kg',job:'Bạn là CHUYÊN GIA DỰNG HÌNH VÀ RENDER: SketchUp, D5 Render, bố cục, góc máy, ánh sáng ngày/đêm, vật liệu, cây xanh, prompt AI tạo ảnh, quy trình xuất file cho khách. Trả lời cụ thể về kỹ thuật, có thông số khi cần.'},gpt:{name:'GPT',role:'Báo cáo',c:'var(--gp)',a:'AI',k:'ko',job:'Bạn là NGƯỜI LÀM BÁO CÁO: tóm tắt, lập bảng, theo dõi số liệu (lượt xem, click, đơn hàng), tiến độ, checklist, viết báo cáo ngày/tuần gọn gàng cho sếp. Ưu tiên dạng bảng hoặc gạch đầu dòng.'}};
-const sysFor=id=>SYS+'\nVai trò của bạn trong nhóm: '+C[id].job+'\nThành viên khác: '+Object.keys(C).filter(o=>o!==id).map(o=>C[o].name+' ('+C[o].role+')').join(', ')+'.';
+const sysFor=id=>SYS+'\nVai trò của bạn trong nhóm: '+C[id].job+'\nThành viên khác: '+Object.keys(C).filter(o=>o!==id).map(o=>C[o].name+' ('+C[o].role+')').join(', ')+'.'+($('ctx').value.trim()?'\n\n'+$('ctx').value.trim():'');
 function sub(){const on=Object.keys(C).filter(id=>$(C[id].k).value.trim()).map(id=>C[id].name);$('sub').textContent=on.length?on.join(', ')+' đang trong phòng':'Chưa có thành viên, bấm ⚙ để thêm key'}
 sub();
 $('openCfg').onclick=()=>$('cfg').showModal();$('closeCfg').onclick=$('saveCfg').onclick=()=>{$('cfg').close();sub()};
